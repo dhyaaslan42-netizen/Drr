@@ -2,6 +2,8 @@
 
 **Final video:** [`PortSaid_2012_Reel_FINAL.mp4`](PortSaid_2012_Reel_FINAL.mp4) (stored with Git LFS)
 
+**Cover / thumbnail:** [`PortSaid_2012_Thumbnail.jpg`](PortSaid_2012_Thumbnail.jpg), 1080×1920. The headline sits inside the centre 3:4 area so it still reads in the profile grid. It uses an unedited frame of you at 74.0 s and the martyrs stencil photo (Flickr 6939039308, CC BY).
+
 | | |
 |---|---|
 | Resolution | 1080 × 1920 (same as the original) |
