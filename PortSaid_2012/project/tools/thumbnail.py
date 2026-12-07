@@ -7,7 +7,7 @@ import textfx as T
 ROOT = os.path.join(HERE, "..")
 W, H = 1080, 1920
 
-base = Image.open(os.path.join(ROOT, "thumb", "f_74.0.png")).convert("RGBA")
+base = Image.open(os.environ.get("COVER_FRAME", os.path.join(ROOT, "assets", "cover_frame_21.15s.png"))).convert("RGBA")
 cv = base.copy()
 
 # cinematic darkening overlays (top vignette + heavy bottom gradient), red tint at the bottom
@@ -64,7 +64,7 @@ T.lock_icon(box, (box.width - 70, box.height // 2 - 8), 70, (200, 20, 35, 255))
 box = box.rotate(-2, Image.BICUBIC, expand=True)
 T.paste_c(cv, box, 540, 1615)
 
-out = os.path.join(ROOT, "thumb", "PortSaid_2012_Thumbnail.jpg")
+out = os.environ.get("COVER_OUT", os.path.join(ROOT, "thumb", "PortSaid_2012_Thumbnail.jpg"))
 cv.convert("RGB").save(out, quality=95)
 # preview of the profile-grid crop (3:4 centre)
 cv.convert("RGB").crop((0, 240, 1080, 1680)).save(os.path.join(ROOT, "thumb", "grid_preview_3x4.jpg"), quality=90)

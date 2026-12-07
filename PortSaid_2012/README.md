@@ -2,7 +2,7 @@
 
 **Final video:** [`PortSaid_2012_Reel_FINAL.mp4`](PortSaid_2012_Reel_FINAL.mp4) (stored with Git LFS)
 
-**Cover / thumbnail:** [`PortSaid_2012_Thumbnail.jpg`](PortSaid_2012_Thumbnail.jpg), 1080×1920. The headline sits inside the centre 3:4 area so it still reads in the profile grid. It uses an unedited frame of you at 74.0 s and the martyrs stencil photo (Flickr 6939039308, CC BY).
+**Cover / thumbnail:** [`PortSaid_2012_Thumbnail.jpg`](PortSaid_2012_Thumbnail.jpg), 1080×1920. The headline sits inside the centre 3:4 area so it still reads in the profile grid. It uses an unedited frame of you at 21.15 s (alternative: [`PortSaid_2012_Thumbnail_alt.jpg`](PortSaid_2012_Thumbnail_alt.jpg), frame at 60.15 s) and the martyrs stencil photo (Flickr 6939039308, CC BY).
 
 | | |
 |---|---|
