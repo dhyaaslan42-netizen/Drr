@@ -1,6 +1,6 @@
 # ولادة ألتراس الفيصلي (2013) — Reel الجزء الأول
 
-**الفيديو النهائي:** [`Faisaly_Ultras_Part1_1080x1920.mp4`](Faisaly_Ultras_Part1_1080x1920.mp4)
+**الفيديو النهائي:** [`Faisaly_Ultras_Part1_1080x1920.mp4`](Faisaly_Ultras_Part1_1080x1920.mp4) · **الغلاف:** [`Faisaly_Ultras_Part1_Cover.jpg`](Faisaly_Ultras_Part1_Cover.jpg) (1080×1920، والعناصر المهمة داخل قصّة 4:5 للبروفايل)
 1080×1920 · 9:16 · 30fps (نفس فريم ريت الفيديو الأصلي) · H.264 High · AAC 320k · 51.1 ثانية
 
 ## المواد المستخدمة
