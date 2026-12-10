@@ -238,6 +238,29 @@ def build_music():
     return m * g
 
 
+def build_music_track(path, start):
+    """Licensed track placed so its build/climax follow the story; synthesized drums carry only the 4 s hook."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-ac', '2', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True).stdout
+    tr = np.frombuffer(raw, np.int16).astype(np.float32).reshape(-1, 2).T / 32768
+    m = np.zeros((2, N)); place(m, tr, start, 1.0)
+    i0 = int(start * SR); xf = int(0.5 * SR)
+    m[:, i0:i0 + xf] *= np.linspace(0, 1, xf)
+    ref = np.sqrt(np.mean(m[:, int(36 * SR):int(43 * SR)] ** 2))      # climax level of the track
+    # hook: synthesized taiko/strings, then hand over to the track
+    hook = build_music()
+    hook[:, int(4.6 * SR):] = 0
+    a, b = int(3.9 * SR), int(4.6 * SR); hook[:, a:b] *= np.linspace(1, 0, b - a)
+    hook *= ref / (np.sqrt(np.mean(hook[:, :int(3.9 * SR)] ** 2)) + 1e-9) * 0.9
+    m = m + hook
+    g = np.ones(N)
+    for a, b in ((11.70, 11.88), (33.25, 33.40), (47.80, 47.90)):    # breath before reveals
+        i0, i1 = int(a * SR), int(b * SR); g[i0:i1] = np.linspace(1, 0.15, i1 - i0)
+    a, b = int(43.62 * SR), int(46.08 * SR)                            # "only dozens": pull the music back
+    g[a:b] = 0.3; g[a - int(0.08 * SR):a] = np.linspace(1, 0.3, int(0.08 * SR)); g[b:b + int(0.4 * SR)] = np.linspace(0.3, 1, int(0.4 * SR))
+    i = int(50.94 * SR); g[i:] *= np.linspace(1, 0.0, N - i)
+    return m * g
+
+
 def build_sfx():
     s = np.zeros((2, N))
     for tm, big, gn in [(0.21, 1.2, 0.9), (1.26, 0.6, 0.4), (5.21, 1.1, 0.8), (11.88, 1.2, 0.85), (24.64, 0.8, 0.55),
@@ -351,15 +374,34 @@ def db(x): return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
 if __name__ == '__main__':
     voice_path, out_dir = sys.argv[1], sys.argv[2]
     v = load_voice(voice_path)
-    mus = build_music(); sfx = build_sfx(); crowd = crowd_bed(); ech = echo_words(v)
+    import os
+    track = os.environ.get('MUSIC_TRACK')
+    mus = build_music_track(track, float(os.environ.get('MUSIC_START', '3.9'))) if track else build_music()
+    sfx = build_sfx(); crowd = crowd_bed(); ech = echo_words(v)
     # normalise stems, then set static levels relative to the voice
-    mus /= np.abs(mus).max(); sfx /= np.abs(sfx).max(); crowd /= np.abs(crowd).max() + 1e-9
+    if track:
+        # slow leveler: bring the track to a story-shaped target level (dBFS, before ducking)
+        tgt_pts = [(0, -17), (4.0, -17), (4.6, -23), (11.6, -23), (11.9, -22), (22.4, -22), (22.8, -20), (33.2, -19),
+                   (33.5, -16), (43.5, -15), (43.7, -27), (46.0, -27), (46.4, -17), (51.1, -17)]
+        tgt = np.interp(np.arange(N) / SR, [a for a, _ in tgt_pts], [b for _, b in tgt_pts])
+        k = int(0.8 * SR)
+        env = np.sqrt(np.convolve(mus.mean(axis=0) ** 2, np.ones(k) / k, 'same')) + 1e-6
+        gl = np.clip(10 ** (tgt / 20) / env, 0, 10 ** (24 / 20))
+        gl = np.convolve(gl, np.ones(k) / k, 'same')
+        mus = mus * gl
+        # keep the scripted dips (breaths, drop, final fade) that the leveler would otherwise undo
+        mus *= np.interp(np.arange(N) / SR, [0, 11.70, 11.80, 11.88, 33.25, 33.33, 33.40, 47.80, 47.86, 47.90, 50.94, 51.1],
+                         [1, 1, 0.2, 1, 1, 0.2, 1, 1, 0.2, 1, 1, 0])
+        MUS_GAIN = 1.0
+    else:
+        mus /= np.abs(mus).max(); MUS_GAIN = 0.30
+    sfx /= np.abs(sfx).max(); crowd /= np.abs(crowd).max() + 1e-9
     env = envelope(v)
     thr = np.percentile(env[env > 1e-4], 40)
     speech = np.clip(env / thr, 0, 1)                     # 1 while talking
     duck_m = 1 - 0.68 * speech                            # ~ -10 dB under narration
     duck_s = 1 - 0.45 * speech                            # ~ -5 dB
-    mus_l = mus * 0.30 * duck_m
+    mus_l = mus * MUS_GAIN * duck_m
     sfx_l = sfx * 0.42 * duck_s
     crowd_l = crowd * 0.32 * (1 - 0.55 * speech)
     vox = np.stack([v, v]) * 1.0
